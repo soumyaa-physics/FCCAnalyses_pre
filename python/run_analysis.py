@@ -88,6 +88,9 @@ def create_condor_config(log_dir: str,
 
     cfg += 'RequestCpus      = %i\n' % get_element(rdf_module, "nCPUS")
 
+    cfg += 'RequestMemory    = %i\n' % get_element(rdf_module, "memory")
+
+
     cfg += 'queue filename matching files'
     for script in subjob_scripts:
         cfg += ' ' + script
