@@ -19,8 +19,8 @@ processList = {
     # 'p8_ee_WW_ecm240': {'fraction': 1,'chunks':10}, ## 10k events (with nevents 1000)
     # "p8_ee_ZZ_ecm240": {'fraction': 1,'chunks':10}, ## 10k events (with nevents 1000)
     # "mgp8_ee_zh_ecm240_hbb": {'fraction': 1,'chunks':10}, ## 10k events (with nevents 1000)
-    'wzp6_ee_nuenueH_Htautau_ecm240': {'fraction': 1.0,'chunks':10}, ##(4k events with nevents 1000) # need to change to nevents 2500
-    # 'wzp6_ee_bbH_Htautau_ecm240': {'fraction': 1.0,'chunks':10}, ## 10k events (with nevents 1000)
+    'wzp6_ee_nuenueH_Htautau_ecm240': {'fraction': 1.0,'chunks':10},  ## 10k events (with nevents 1000) 
+    # 'wzp6_ee_bbH_Htautau_ecm240': {'fraction': 1.0,'chunks':10},  ##(4k events with nevents 1000) # need to change to nevents 2500
 
 
     # 'p8_ee_WW_ee_ecm240': {'fraction': 0.1,'chunks':100},
@@ -39,17 +39,20 @@ input_dir = '/eos/experiment/fcc/ee/generation/DelphesEvents/winter2023/IDEA'
     # input_dir = '/eos/experiment/fcc/ee/generation/DelphesEvents/spring2021/IDEA/'
 
     # input_dir = '/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/edm4hep_output'
-output_dir = '/eos/home-s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/output_stage1'
+outputDir = '/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/condor_jobs/'
 
     # for batch
-    # output_dir = './output_stage1/'
-
+# outputDir = '.output/condor_jobs/'
+# runBatch = True
+# nCPUS = 8
+# outputDirEos = '/eos/user/s/svashish/FCCAnalyses_pre/examples/FCCee/bsm/LLPs/Stau/output/condor_jobs'
+# eosType = "eosuser"
+# batchQueue = 'longlunch'
+# compGroup = 'group_u_FCC.local_gen'
     # Optional: output directory on eos, if specified files will be copied
     # there once the batch job is done, default is empty
-    # output_dir_eos = '/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/output_stage1'
-    # eosType = "eosuser"
 
-
+    
 # Mandatory: Analysis class where the user defines the operations on the dataframe
 class RDFanalysis():
     def analysers(df):
@@ -162,41 +165,40 @@ class RDFanalysis():
             .Define("GenPhoton_PID", "MCParticle::sel_pdgID(22, false)(Particle)")
             .Define("FSGenPhoton", "MCParticle::sel_genStatus(1)(GenPhoton_PID)") 
 
-
             # Kinematics helper for FSGen electrons and positrons
             .Define("n_FSGenElectron", "MCParticle::get_n(FSGenElectron)")
-            .Define("FSGenElectron_e", "if (n_FSGenElectron>0) return MCParticle::get_e(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_p", "if (n_FSGenElectron>0) return MCParticle::get_p(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_pt", "if (n_FSGenElectron>0) return MCParticle::get_pt(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_px", "if (n_FSGenElectron>0) return MCParticle::get_px(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_py", "if (n_FSGenElectron>0) return MCParticle::get_py(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_pz", "if (n_FSGenElectron>0) return MCParticle::get_pz(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_eta", "if (n_FSGenElectron>0) return MCParticle::get_eta(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_theta", "if (n_FSGenElectron>0) return MCParticle::get_theta(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_phi", "if (n_FSGenElectron>0) return MCParticle::get_phi(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_charge", "if (n_FSGenElectron>0) return MCParticle::get_charge(FSGenElectron); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_vx", "if (n_FSGenElectron>0) return MCParticle::get_vertex_x( FSGenElectron ); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_vy", "if (n_FSGenElectron>0) return MCParticle::get_vertex_y( FSGenElectron ); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_vz", "if (n_FSGenElectron>0) return MCParticle::get_vertex_z( FSGenElectron ); else return MCParticle::get_genStatus(GenElectron_PID);")
-            .Define("FSGenElectron_time", "if (n_FSGenElectron>0) return MCParticle::get_time( FSGenElectron ); else return MCParticle::get_genStatus(GenElectron_PID);")
+            .Define("FSGenElectron_e", "MCParticle::get_e(FSGenElectron)")
+            .Define("FSGenElectron_p", "MCParticle::get_p(FSGenElectron)")
+            .Define("FSGenElectron_pt", "MCParticle::get_pt(FSGenElectron)")
+            .Define("FSGenElectron_px", "MCParticle::get_px(FSGenElectron)")
+            .Define("FSGenElectron_py", "MCParticle::get_py(FSGenElectron)")
+            .Define("FSGenElectron_pz", "MCParticle::get_pz(FSGenElectron)")
+            .Define("FSGenElectron_eta", "MCParticle::get_eta(FSGenElectron)")
+            .Define("FSGenElectron_theta", "MCParticle::get_theta(FSGenElectron)")
+            .Define("FSGenElectron_phi", "MCParticle::get_phi(FSGenElectron)")
+            .Define("FSGenElectron_charge", "MCParticle::get_charge(FSGenElectron)")
+            .Define("FSGenElectron_vx", "MCParticle::get_vertex_x(FSGenElectron)")
+            .Define("FSGenElectron_vy", "MCParticle::get_vertex_y(FSGenElectron)")
+            .Define("FSGenElectron_vz", "MCParticle::get_vertex_z(FSGenElectron)")
+            .Define("FSGenElectron_time", "MCParticle::get_time(FSGenElectron)")
 
             # Kinematics for FSGen muons and anti-muons
             .Define("n_FSGenMuon", "MCParticle::get_n(FSGenMuon)")
-            .Define("FSGenMuon_e", "if (n_FSGenMuon>0) return MCParticle::get_e(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_p", "if (n_FSGenMuon>0) return MCParticle::get_p(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_pt", "if (n_FSGenMuon>0) return MCParticle::get_pt(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_px", "if (n_FSGenMuon>0) return MCParticle::get_px(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_py", "if (n_FSGenMuon>0) return MCParticle::get_py(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_pz", "if (n_FSGenMuon>0) return MCParticle::get_pz(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_eta", "if (n_FSGenMuon>0) return MCParticle::get_eta(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_theta", "if (n_FSGenMuon>0) return MCParticle::get_theta(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_phi", "if (n_FSGenMuon>0) return MCParticle::get_phi(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_charge", "if (n_FSGenMuon>0) return MCParticle::get_charge(FSGenMuon); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_vx", "if (n_FSGenMuon>0) return MCParticle::get_vertex_x( FSGenMuon ); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_vy", "if (n_FSGenMuon>0) return MCParticle::get_vertex_y( FSGenMuon ); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_vz", "if (n_FSGenMuon>0) return MCParticle::get_vertex_z( FSGenMuon ); else return MCParticle::get_genStatus(GenMuon_PID);")
-            .Define("FSGenMuon_time", "if (n_FSGenMuon>0) return MCParticle::get_time( FSGenMuon ); else return MCParticle::get_genStatus(GenMuon_PID);")
-            
+            .Define("FSGenMuon_e", "MCParticle::get_e(FSGenMuon)")
+            .Define("FSGenMuon_p", "MCParticle::get_p(FSGenMuon)")
+            .Define("FSGenMuon_pt", "MCParticle::get_pt(FSGenMuon)")
+            .Define("FSGenMuon_px", "MCParticle::get_px(FSGenMuon)")
+            .Define("FSGenMuon_py", "MCParticle::get_py(FSGenMuon)")
+            .Define("FSGenMuon_pz", "MCParticle::get_pz(FSGenMuon)")
+            .Define("FSGenMuon_eta", "MCParticle::get_eta(FSGenMuon)")
+            .Define("FSGenMuon_theta", "MCParticle::get_theta(FSGenMuon)")
+            .Define("FSGenMuon_phi", "MCParticle::get_phi(FSGenMuon)")
+            .Define("FSGenMuon_charge", "MCParticle::get_charge(FSGenMuon)")
+            .Define("FSGenMuon_vx", "MCParticle::get_vertex_x(FSGenMuon)")
+            .Define("FSGenMuon_vy", "MCParticle::get_vertex_y(FSGenMuon)")
+            .Define("FSGenMuon_vz", "MCParticle::get_vertex_z(FSGenMuon)")
+            .Define("FSGenMuon_time", "MCParticle::get_time(FSGenMuon)")
+        
             #Kinematics for FSGen photons
             .Define("n_FSGenPhoton", "MCParticle::get_n(FSGenPhoton)")
             .Define("FSGenPhoton_e", "MCParticle::get_e(FSGenPhoton)")
@@ -210,19 +212,33 @@ class RDFanalysis():
             .Define("FSGenPhoton_phi", "MCParticle::get_phi(FSGenPhoton)")
 
             # custon neutrino PID to include nu_e, nu_mu, nu_tau
-            .Define("GenNeutrino_PID", "FCCAnalyses::MCParticle::sel_pdgID(16, true)(Particle) ")
-            .Define("FSGenNeutrino", "FCCAnalyses::MCParticle::sel_genStatus(1)(GenNeutrino_PID)") #gen status==1 means final state particle (FS)
+            .Define("GenNeutrino_PID", "FCCAnalyses::MCParticle::sel_pdgID(16, true)(Particle)")
+            .Define("FSGenNeutrino", "FCCAnalyses::MCParticle::sel_genStatus(1)(GenNeutrino_PID)") # gen status==1 means final state particle (FS)
             .Define("n_FSGenNeutrino", "FCCAnalyses::MCParticle::get_n(FSGenNeutrino)")
-            .Define("FSGenNeutrino_e", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_e(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_p", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_p(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_pt", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_pt(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_px", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_px(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_py", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_py(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_pz", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_pz(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_eta", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_eta(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_theta", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_theta(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_phi", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_phi(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
-            .Define("FSGenNeutrino_charge", "if (n_FSGenNeutrino>0) return FCCAnalyses::MCParticle::get_charge(FSGenNeutrino); else return FCCAnalyses::MCParticle::get_genStatus(GenNeutrino_PID);")
+            .Define("FSGenNeutrino_e", "FCCAnalyses::MCParticle::get_e(FSGenNeutrino)")
+            .Define("FSGenNeutrino_p", "FCCAnalyses::MCParticle::get_p(FSGenNeutrino)")
+            .Define("FSGenNeutrino_pt", "FCCAnalyses::MCParticle::get_pt(FSGenNeutrino)")
+            .Define("FSGenNeutrino_px", "FCCAnalyses::MCParticle::get_px(FSGenNeutrino)")
+            .Define("FSGenNeutrino_py", "FCCAnalyses::MCParticle::get_py(FSGenNeutrino)")
+            .Define("FSGenNeutrino_pz", "FCCAnalyses::MCParticle::get_pz(FSGenNeutrino)")
+            .Define("FSGenNeutrino_eta", "FCCAnalyses::MCParticle::get_eta(FSGenNeutrino)")
+            .Define("FSGenNeutrino_theta", "FCCAnalyses::MCParticle::get_theta(FSGenNeutrino)")
+            .Define("FSGenNeutrino_phi", "FCCAnalyses::MCParticle::get_phi(FSGenNeutrino)")
+            .Define("FSGenNeutrino_charge", "FCCAnalyses::MCParticle::get_charge(FSGenNeutrino)")
+
+            # Hit information for the tracks 
+            .Define("RecoForTracks", "ReconstructedParticle2Track::recoParticleIndices_forTracks(TrackStates,ReconstructedParticles)")
+            .Define("RecoIndices", "Utils::index_range(ReconstructedParticles)")
+            .Define("RecoParticles_hitsOnTrack","VertexingUtils::getHitsOnTrack(" \
+            "RecoIndices, ReconstructedParticles, Particle, MCRecoAssociations0, MCRecoAssociations1)")
+            .Define("RecoParticles_hitPatterns","VertexingUtils::toHitPatterns(RecoParticles_hitsOnTrack)")
+            .Define("RecoParticles_firstHitLoc","VertexingUtils::getFirstHits(RecoParticles_hitPatterns)")
+            .Define("RecoParticles_lastHitLoc","VertexingUtils::getLastHits(RecoParticles_hitPatterns)")
+            .Define("RecoParticles_nHits","VertexingUtils::getNHits(RecoParticles_hitPatterns)")
+            .Define("RecoParticles_nDriftChamberHits","VertexingUtils::getNDCHits(RecoParticles_hitPatterns)")
+            # for the kink vertices, let's ask for at least 10 hits on track, of which at least 8 in the drift chamber. 
+            .Define("RecoParticles_passNhits_forKV","VertexingUtils::passHitCount(RecoParticles_hitPatterns, 10,8)")
+
 
             # --------------------------
             # Reconstructed particles
@@ -232,10 +248,15 @@ class RDFanalysis():
 
             # Tracks
             .Define("n_RecoTracks",  "ReconstructedParticle2Track::getTK_n(TrackStates)")
-            .Define("AcceptedTracks", "VertexFitterSimple::getSelectedTracks(TrackStates, 4.0)")
+            .Define("AcceptedTracks", "VertexFitterSimple::getSelectedTracks(TrackStates, 2.0)")
             .Define("n_AcceptedTracks",  "ReconstructedParticle2Track::getTK_n(AcceptedTracks)")
             # Select the tracks that are reconstructed  as primaries, so it removes all long lived decay tracks
+            # this would be our stau tracks
             .Define("RecoedPrimaryTracks",  "VertexFitterSimple::get_PrimaryTracks( AcceptedTracks, true, 4.5, 20e-3, 300, 0., 0., 0.)")
+            .Define("RecoedPrimaryTracks_phi",  "ReconstructedParticle2Track::getRP2TRK_phi(ReconstructedParticles, RecoedPrimaryTracks)")
+            .Define("RecoedPrimaryTracks_d0", "ReconstructedParticle2Track::getRP2TRK_D0(ReconstructedParticles, RecoedPrimaryTracks)")
+            # .Define("RecoedPrimaryTracks_theta",  "ReconstructedParticle2Track::getRP2TRK_theta(ReconstructedParticles, RecoedPrimaryTracks)")
+            .Define("RecoedPrimaryTracks_p",  "ReconstructedParticle2Track::getRP2TRK_mom(ReconstructedParticles, RecoedPrimaryTracks)")
             .Define("n_RecoedPrimaryTracks",  "ReconstructedParticle2Track::getTK_n( RecoedPrimaryTracks )")
 
             # the final primary vertex : final/refined fit
@@ -245,35 +266,67 @@ class RDFanalysis():
             # .Filter("PrimaryVertex_ntracks > 2")
 
             .Define("sel_tracks", "VertexFitterSimple::get_NonPrimaryTracks(AcceptedTracks, RecoedPrimaryTracks)") # 100 events/sec
-            .Filter("sel_tracks.size()>0")
-            # find the DVs from the selected tracks
-            .Define("DV_evt_seltracks", "VertexFinderLCFIPlus::get_SV_event(sel_tracks, AcceptedTracks, PrimaryVertexObject, true, 9., 40., 5.)")
-            # number of DVs
-            .Define('n_seltracks_DVs', 'VertexingUtils::get_n_SV(DV_evt_seltracks)')
-            # number of tracks from the DVs
-            .Define('n_trks_seltracks_DVs', 'VertexingUtils::get_VertexNtrk(DV_evt_seltracks)') 
+            .Define("sel_tracks_D0_DV", "ReconstructedParticle2Track::getRP2TRK_D0(ReconstructedParticles, sel_tracks)")
+            .Define("sel_tracks_Z0_DV", "ReconstructedParticle2Track::getRP2TRK_Z0(ReconstructedParticles, sel_tracks)")
             .Define("n_nonprimary_tracks", "ReconstructedParticle2Track::getTK_n(sel_tracks)")
-            # momentum of the selected tracks`  `
             .Define('sel_tracks_pt_DV', 'ReconstructedParticle2Track::getRP2TRK_mom(ReconstructedParticles ,sel_tracks)') 
-            .Define("sel_tracks_D0_DV", 
-                    "ROOT::VecOps::RVec<float> tmp; for (auto x : ReconstructedParticle2Track::getRP2TRK_D0(ReconstructedParticles, sel_tracks)) tmp.push_back(x==-9. ? 0. : abs(x)); return tmp;")
-            .Define("sel_tracks_Z0_DV", 
-                    "ROOT::VecOps::RVec<float> tmp; for (auto x : ReconstructedParticle2Track::getRP2TRK_Z0(ReconstructedParticles, sel_tracks)) tmp.push_back(x==-9. ? 0. : abs(x)); return tmp;")
 
+            # KINK FINDER FROM SELECTED TRACKS - TARGETTING 1 PRONG TAU DECAYS 
+            .Define("RecoedPrimaryTracks_charge", "ReconstructedParticle2Track::getRP2TRK_charge(ReconstructedParticles, RecoedPrimaryTracks)")
+            .Define("sel_tracks_charge", "ReconstructedParticle2Track::getRP2TRK_charge(ReconstructedParticles, sel_tracks)")
+            # old way:
+            .Define("KinkCandidates","ReconstructedParticle2Track::findKink_candidate(ReconstructedParticles, RecoedPrimaryTracks, sel_tracks, TrackStates, RecoParticles_passNhits_forKV)")
+            .Define("nKinkVertices_old", "KinkCandidates.size()")
+            # this gives us the vertex object:
+            .Define("KinkCandidates_VertexObject","ReconstructedParticle2Track::KinkCandidate_VertexObject(ReconstructedParticles, RecoedPrimaryTracks, sel_tracks, TrackStates, RecoParticles_passNhits_forKV )")
+            .Define("nKinkVertices", "KinkCandidates_VertexObject.size()")
+
+            .Define("KinkCandidates_passInnerHitVeto","VertexingUtils::passInnerHitVeto(KinkCandidates_VertexObject, RecoParticles_hitPatterns, RecoForTracks, true,true)") 
+            .Define("nKinkCandidates_passVeto", "ROOT::VecOps::Sum(KinkCandidates_passInnerHitVeto)")
+            .Define("KinkCandidates_VertexObject_passVeto", "KinkCandidates_VertexObject[KinkCandidates_passInnerHitVeto]")
+            # number of tracks at the kink vertex (should be 2 for 1 prong tau decays)
+            .Define("KinkVertex_ntracks", "VertexingUtils::get_VertexNtrk(KinkCandidates_VertexObject_passVeto)") 
+            # invariant mass of a two track vertex   # CAUTION: m1 -> first track; m2 -> second track
+            .Define("KinkVertex_invMass", "VertexingUtils::get_kink_mass(KinkCandidates_VertexObject_passVeto)")
+            .Define("KinkVertex_SV" , "VertexingUtils::get_position_SV(KinkCandidates_VertexObject_passVeto)")  
+            # vector of distances of all reconstructed SV from PV (in mm in xy plane)
+            .Define("KinkVertex_dxy", "VertexingUtils::get_dxy_SV(KinkCandidates_VertexObject_passVeto, PrimaryVertexObject)")
+            # vector of distances of all reconstructed SV from PV (in mm in 3D)
+            .Define("KinkVertex_d3d", "VertexingUtils::get_d3d_SV(KinkCandidates_VertexObject_passVeto, PrimaryVertexObject)")
+            .Define("KinkCosAngle", 
+                    "nKinkCandidates_passVeto > 0 ? "
+                    "VertexingUtils::get_PV2V0angle(KinkCandidates_VertexObject_passVeto[0], PrimaryVertexObject) "
+                    ": -2.0")  # cos of the angle between r_PVtoKV and p_KV
+            .Define("KinkAngle", "TMath::ACos(KinkCosAngle)*180/3.14")            
+
+            # DISPLACED VERTICES FROM SELECTED TRACKS- TARGETTING 3 PRONG TAU DECAY
+            .Filter("sel_tracks.size()>0")
+            # find the DVs from the non-primary tracks
+            .Define("Displaced_Vertex", "VertexFinderLCFIPlus::get_SV_event(sel_tracks, TrackStates, PrimaryVertexObject, true, 9., 40., 5.)")
+            # number of displaced vertices found
+            .Define('nDisplaced_Vertices', 'VertexingUtils::get_n_SV(Displaced_Vertex)')
+            # number of tracks from the DVs
+            .Define('nTracks_DV', 'VertexingUtils::get_VertexNtrk(Displaced_Vertex)') 
+            # momentum of the selected tracks`  `
+            # Hit pattern check- only take displaced vertices which fail this criteria (if DV passes hit criteria it is actually a KV)
+            .Define("DisplacedVertices_passInnerHitVeto","VertexingUtils::passInnerHitVeto(Displaced_Vertex, RecoParticles_hitPatterns, RecoForTracks, true, true)")
+            # .Define("Displaced_VertexObject_failVeto", "Displaced_Vertex[!DisplacedVertices_passInnerHitVeto]")
+            # fail mask = logical NOT of pass mask
+            .Define("DisplacedVertices_failInnerHitVeto", "!DisplacedVertices_passInnerHitVeto")
+            # get only the vertices that failed the veto
+            .Define("Displaced_VertexObject_failVeto", "Displaced_Vertex[DisplacedVertices_failInnerHitVeto]")
+            # count how many failed- sum of bool
+            .Define("nDisplacedVertices_failInnerHitVeto", "ROOT::VecOps::Sum(DisplacedVertices_failInnerHitVeto)")   
+            .Define('nTracks_DV_failInnerHitVeto', 'VertexingUtils::get_VertexNtrk(Displaced_VertexObject_failVeto)')
            # invariant mass at the DVs (assuming the tracks to be pions)
-            .Define('invMass_seltracks_DVs', 'VertexingUtils::get_invM(DV_evt_seltracks)')
-
+            .Define('invMass_seltracks_DVs', 'VertexingUtils::get_invM(Displaced_VertexObject_failVeto)')
             # get the chi2 distributions of the DVs from selected tracks - to check if tracks originate from the same physical point
-            .Define("DV_evt_seltracks_chi2",    "VertexingUtils::get_chi2_SV(DV_evt_seltracks)")
-            .Define("DV_evt_seltracks_normchi2","VertexingUtils::get_norm_chi2_SV(DV_evt_seltracks)") # DV chi2 (normalised)
+            .Define("DV_evt_seltracks_chi2",    "VertexingUtils::get_chi2_SV(Displaced_VertexObject_failVeto)")
+            .Define("DV_evt_seltracks_normchi2","VertexingUtils::get_norm_chi2_SV(Displaced_VertexObject_failVeto)") # DV chi2 (normalised)
 
             # # get the decay radius and full 3D distance of all the DVs from selected tracks
-            .Define("Reco_seltracks_DVs_Lxy","VertexingUtils::get_dxy_SV(DV_evt_seltracks, PrimaryVertexObject)")
-            .Define("Reco_seltracks_DVs_Lxyz","VertexingUtils::get_d3d_SV(DV_evt_seltracks, PrimaryVertexObject)")
-
-            # get the decay radius of all the merged DVs
-            .Define("Reco_DVs_merged_Lxy","VertexingUtils::get_dxy_SV(DV_evt_seltracks, PrimaryVertexObject)")
-            .Define("Reco_DVs_merged_Lxyz","VertexingUtils::get_d3d_SV(DV_evt_seltracks, PrimaryVertexObject)")
+            .Define("Reco_seltracks_DVs_Lxy","VertexingUtils::get_dxy_SV(Displaced_VertexObject_failVeto, PrimaryVertexObject)")
+            .Define("Reco_seltracks_DVs_Lxyz","VertexingUtils::get_d3d_SV(Displaced_VertexObject_failVeto, PrimaryVertexObject)")
 
             # .Define("RecoTauTracks", "VertexingUtils::get_tracksInJets(Jet, _EFlowTrack_trackStates, Jet_to_Track_indices, 0)")
             # .Define("RecoTauDecayVertexObject", "VertexFitterSimple::VertexFitter_Tk(2, RecoTauTracks)")
@@ -289,9 +342,9 @@ class RDFanalysis():
             .Define("RecoJet_px",      "ReconstructedParticle::get_px(Jet)")
             .Define("RecoJet_py",      "ReconstructedParticle::get_py(Jet)")
             .Define("RecoJet_pz",      "ReconstructedParticle::get_pz(Jet)")
-            .Define("RecoJet_eta",     "ReconstructedParticle::get_eta(Jet)") 
+		    .Define("RecoJet_eta",     "ReconstructedParticle::get_eta(Jet)") 
             .Define("RecoJet_theta",   "ReconstructedParticle::get_theta(Jet)")
-            .Define("RecoJet_phi",     "ReconstructedParticle::get_phi(Jet)") 
+		    .Define("RecoJet_phi",     "ReconstructedParticle::get_phi(Jet)") 
             .Define("RecoJet_charge",  "ReconstructedParticle::get_charge(Jet)")
             .Define("RecoJet_mvis",     "ReconstructedParticle::get_P4vis(Jet)")
             .Define("RecoJetTrack_absD0", "return abs(ReconstructedParticle2Track::getRP2TRK_D0(Jet,TrackStates))")
@@ -377,9 +430,9 @@ class RDFanalysis():
             .Define("RecoPhoton_px",      "ReconstructedParticle::get_px(RecoPhotons)")
             .Define("RecoPhoton_py",      "ReconstructedParticle::get_py(RecoPhotons)")
             .Define("RecoPhoton_pz",      "ReconstructedParticle::get_pz(RecoPhotons)")
-            .Define("RecoPhoton_eta",     "ReconstructedParticle::get_eta(RecoPhotons)")
+		    .Define("RecoPhoton_eta",     "ReconstructedParticle::get_eta(RecoPhotons)")
             .Define("RecoPhoton_theta",   "ReconstructedParticle::get_theta(RecoPhotons)")
-            .Define("RecoPhoton_phi",     "ReconstructedParticle::get_phi(RecoPhotons)") 
+		    .Define("RecoPhoton_phi",     "ReconstructedParticle::get_phi(RecoPhotons)") 
             .Define("RecoPhoton_charge",  "ReconstructedParticle::get_charge(RecoPhotons)")
 
             # MET
@@ -394,6 +447,16 @@ class RDFanalysis():
             .Define("RecoMissingEnergy_theta",  "hasMissingET ? ReconstructedParticle::get_theta(MissingET)[0] : 0.f")
             .Define("RecoMissingEnergy_phi",  "hasMissingET ? ReconstructedParticle::get_phi(MissingET)[0] : 0.f")
 
+            # Visible energy
+            # need to look at what lepton does it pick up- is it accidentally a ISR or FSR electron
+            .Define("RecoVisibleEnergy",
+                "float visE = 0.;"
+                "for (size_t i = 0; i < n_RecoJets; i++) { visE += RecoJet_e[i]; }"
+                "for (size_t i = 0; i < n_RecoElectrons; i++) { visE += RecoElectrons_e[i]; }"
+                "for (size_t i = 0; i < n_RecoMuons; i++) { visE += RecoMuons_e[i]; }"
+                "return visE;"
+            )
+            .Define("RecoMissingEnergy3D", "240. - RecoVisibleEnergy")
         )
         return df2
 
@@ -404,13 +467,19 @@ class RDFanalysis():
         '''
         branch_list = [
             # Gen-level stau
-            "GenStau",
-            "n_GenStau",
-            "GenStau_vx",
-            "GenStau_vy",
-            "GenStau_vz",
-            "GenStau_Lxy",
-            "GenStau_Lxyz",
+            # "debug_xpos",
+            # "debug_ypos",
+            # "debug_zpos",
+            # "GenStau",
+            # "n_GenStau",
+            # "GenStau_status",
+            # "GenStau_vx",
+            # "GenStau_vy",
+            # "GenStau_vz",
+            # "GenStau_Lxy",
+            # "GenStau_e",
+            # "GenStau_phi",
+            # "GenStau_Lxyz",
 
             # # Stau daughters
             "GenTau",
@@ -503,16 +572,25 @@ class RDFanalysis():
             "sel_tracks_pt_DV",
             "sel_tracks_D0_DV",
             "sel_tracks_Z0_DV",
-            "n_seltracks_DVs",
-            "n_trks_seltracks_DVs",
+            "n_nonprimary_tracks",
+            
+            ## DV information
+            "nDisplaced_Vertices",
+            "nTracks_DV",
+            "nDisplacedVertices_failInnerHitVeto",
+
+            "nTracks_DV_failInnerHitVeto",
             "invMass_seltracks_DVs",
             "DV_evt_seltracks_chi2",
             "DV_evt_seltracks_normchi2",
             "Reco_seltracks_DVs_Lxy",
             "Reco_seltracks_DVs_Lxyz",
-            "n_nonprimary_tracks",
-            "Reco_DVs_merged_Lxy",
-            "Reco_DVs_merged_Lxyz",
+
+            # Hit pattern information
+            "RecoParticles_firstHitLoc",
+            "RecoParticles_lastHitLoc",
+            "RecoParticles_nHits",
+            "RecoParticles_nDriftChamberHits",
 
             # Reco Jets
             "n_RecoJets",
@@ -605,6 +683,31 @@ class RDFanalysis():
             "FSGenMuon_time",
             "GenTau_status",
             "GenTau_cTau",
+            # "GenStau_theta",
+            # "GenTau_theta",
+
+            "RecoVisibleEnergy",
+            "RecoMissingEnergy3D",
+            "RecoedPrimaryTracks_charge",
+            "sel_tracks_charge",
+            "RecoedPrimaryTracks_d0",
+            "RecoedPrimaryTracks_phi",
+            # "RecoedPrimaryTracks_theta",
+            "RecoedPrimaryTracks_p",
+            # "GenStau_daughters",
+            # "GenTau_daughters",
+            ## Kinked candidates :
+            "nKinkCandidates_passVeto",
+            "KinkCandidates",
+            "KinkCandidates_passInnerHitVeto",
+            "KinkVertex_invMass",
+            "nKinkVertices",
+            "KinkVertex_SV",
+            "KinkVertex_ntracks",
+            "KinkAngle",
+            "KinkVertex_dxy",
+            "KinkVertex_d3d",
+
         ]
 
         return branch_list
