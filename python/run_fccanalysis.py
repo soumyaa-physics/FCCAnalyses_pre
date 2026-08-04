@@ -67,16 +67,6 @@ def create_condor_config(log_dir: str,
 
     cfg += 'environment      = "LS_SUBCWD={log_dir}"\n'  # not sure
 
-    cfg += 'requirements     = ( '
-    if build_os == 'centos7':
-        cfg += '(OpSysAndVer =?= "CentOS7") && '
-    if build_os == 'almalinux9':
-        cfg += '(OpSysAndVer =?= "AlmaLinux9") && '
-    if build_os is None:
-        LOGGER.warning('Submitting jobs to default operating system. There '
-                       'may be compatibility issues.')
-    cfg += '(Machine =!= LastRemoteHost) && (TARGET.has_avx2 =?= True) )\n'
-
     cfg += 'on_exit_remove   = (ExitBySignal == False) && (ExitCode == 0)\n'
 
     cfg += 'max_retries      = 3\n'

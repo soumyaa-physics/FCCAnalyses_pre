@@ -16,14 +16,16 @@ processList = {
     #######################################################
     #               WINTER 2023                           #
     #######################################################
-    # 'p8_ee_WW_ecm240': {'fraction': 1,'chunks':10}, ## 10k events (with nevents 1000)
-    # "p8_ee_ZZ_ecm240": {'fraction': 1,'chunks':10}, ## 10k events (with nevents 1000)
-    # "mgp8_ee_zh_ecm240_hbb": {'fraction': 1,'chunks':10}, ## 10k events (with nevents 1000)
-    'wzp6_ee_nuenueH_Htautau_ecm240': {'fraction': 1.0,'chunks':10},  ## 10k events (with nevents 1000) 
-    # 'wzp6_ee_bbH_Htautau_ecm240': {'fraction': 1.0,'chunks':10},  ##(4k events with nevents 1000) # need to change to nevents 2500
+    # set n_events = 1000
+    'p8_ee_WW_ecm240': {'fraction': 0.01, 'chunks': 50}, # 10M events 
+    "p8_ee_ZZ_ecm240": {'fraction': 0.01, 'chunks': 50}, # 10M events
+    "mgp8_ee_zh_ecm240_hbb": {'fraction': 1, 'chunks': 50},
+    'wzp6_ee_nuenueH_Htautau_ecm240': {'fraction': 1, 'chunks': 50},
+    'wzp6_ee_bbH_Htautau_ecm240': {'fraction': 1, 'chunks': 50},
 
+    # for testing:
+    # 'p8_ee_WW_ecm240': {'fraction': 1}, # 373 Billion events
 
-    # 'p8_ee_WW_ee_ecm240': {'fraction': 0.1,'chunks':100},
     # 'p8_ee_Zbb_ecm91_EvtGen_Bd2KstarTauTau' : {'fraction': 0.5},
     } 
 
@@ -34,21 +36,23 @@ prodTag     = "FCCee/winter2023/IDEA/"
     # uncomment the input directory you want to use
 
     # backgrounds are stored here:
-input_dir = '/eos/experiment/fcc/ee/generation/DelphesEvents/winter2023/IDEA'
+# input_dir = '/eos/experiment/fcc/ee/generation/DelphesEvents/winter2023/IDEA'
     # input_dir = '/eos/experiment/fcc/ee/generation/DelphesEvents/winter2023_training/IDEA/'
     # input_dir = '/eos/experiment/fcc/ee/generation/DelphesEvents/spring2021/IDEA/'
 
     # input_dir = '/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/edm4hep_output'
 outputDir = '/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/condor_jobs/'
 
-    # for batch
-# outputDir = '.output/condor_jobs/'
-# runBatch = True
-# nCPUS = 8
-# outputDirEos = '/eos/user/s/svashish/FCCAnalyses_pre/examples/FCCee/bsm/LLPs/Stau/output/condor_jobs'
-# eosType = "eosuser"
-# batchQueue = 'longlunch'
-# compGroup = 'group_u_FCC.local_gen'
+# outputDirEos = '/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/without_batch/'
+# n_threads = 4
+# for batch
+outputDir = '.output/condor_jobs/'
+runBatch = True
+nCPUS = 2
+eosType = "eosuser"
+batchQueue = 'tomorrow'
+compGroup = 'group_u_FCC.local_gen'
+memory = 50000
     # Optional: output directory on eos, if specified files will be copied
     # there once the batch job is done, default is empty
 
@@ -281,7 +285,7 @@ class RDFanalysis():
             .Define("KinkCandidates_VertexObject","ReconstructedParticle2Track::KinkCandidate_VertexObject(ReconstructedParticles, RecoedPrimaryTracks, sel_tracks, TrackStates, RecoParticles_passNhits_forKV )")
             .Define("nKinkVertices", "KinkCandidates_VertexObject.size()")
 
-            .Define("KinkCandidates_passInnerHitVeto","VertexingUtils::passInnerHitVeto(KinkCandidates_VertexObject, RecoParticles_hitPatterns, RecoForTracks, true,true)") 
+            .Define("KinkCandidates_passInnerHitVeto","VertexingUtils::passInnerHitVeto(KinkCandidates_VertexObject, RecoParticles_hitPatterns, RecoForTracks, true,true,false,false)")            
             .Define("nKinkCandidates_passVeto", "ROOT::VecOps::Sum(KinkCandidates_passInnerHitVeto)")
             .Define("KinkCandidates_VertexObject_passVeto", "KinkCandidates_VertexObject[KinkCandidates_passInnerHitVeto]")
             # number of tracks at the kink vertex (should be 2 for 1 prong tau decays)
@@ -309,10 +313,11 @@ class RDFanalysis():
             .Define('nTracks_DV', 'VertexingUtils::get_VertexNtrk(Displaced_Vertex)') 
             # momentum of the selected tracks`  `
             # Hit pattern check- only take displaced vertices which fail this criteria (if DV passes hit criteria it is actually a KV)
-            .Define("DisplacedVertices_passInnerHitVeto","VertexingUtils::passInnerHitVeto(Displaced_Vertex, RecoParticles_hitPatterns, RecoForTracks, true, true)")
+            # require only outgoing tracks, no incoming tracks - veto them
+            .Define("DisplacedVertices_failInnerHitVeto","VertexingUtils::passInnerHitVeto(Displaced_Vertex, RecoParticles_hitPatterns, RecoForTracks, false, true, true, false)")
             # .Define("Displaced_VertexObject_failVeto", "Displaced_Vertex[!DisplacedVertices_passInnerHitVeto]")
             # fail mask = logical NOT of pass mask
-            .Define("DisplacedVertices_failInnerHitVeto", "!DisplacedVertices_passInnerHitVeto")
+            # .Define("DisplacedVertices_failInnerHitVeto", "!DisplacedVertices_passInnerHitVeto")
             # get only the vertices that failed the veto
             .Define("Displaced_VertexObject_failVeto", "Displaced_Vertex[DisplacedVertices_failInnerHitVeto]")
             # count how many failed- sum of bool

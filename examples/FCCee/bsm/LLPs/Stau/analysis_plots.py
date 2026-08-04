@@ -4,7 +4,7 @@ Plotting stage of the Stau analysis
 import os
 import ROOT
 # use this : source /cvmfs/sw.hsf.org/key4hep/setup.sh -r 2024-03-10
-intLumi        = 2.05e8
+intLumi        = 1.92e7
 ###If scaleSig=0 or scaleBack=0, we don't apply any additional scaling, on top of the normalization to cross section and integrated luminosity, as defined in finalSel.py
 ###If scaleSig or scaleBack is not defined, plots will be normalized to 1
 scaleSig       = 1
@@ -16,8 +16,8 @@ energy         = 240.
 collider       = 'FCC-ee'
 
 # Input/output directories
-inputDir       = "/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/NEW_FINAL/"
-outdir         = "/eos/user/s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/NEW_FINAL/plots"
+inputDir       = "/eos/home-s/svashish/FCCAnalyses/examples/FCCee/bsm/LLPs/Stau/output/final_0303/"
+outdir         = "/eos/home-s/svashish/FCCPlotsAnalyses"
 os.makedirs(outdir, exist_ok=True)
 
 formats  = ['png']
@@ -131,6 +131,7 @@ variables = [
             "nDisplacedVertices_failInnerHitVeto",
             "nTracks_DV_failInnerHitVeto",
             "invMass_seltracks_DVs",
+            "invMass_seltracks_DVs_zoom",
             "DV_evt_seltracks_chi2",
             "DV_evt_seltracks_normchi2",
             "Reco_seltracks_DVs_Lxy",
@@ -151,6 +152,14 @@ variables = [
             # "Reco_ee_pz",
             # "Reco_mumu_pz",
             # "muon_electron_overlap",
+
+            "KinkVertex_invMass",
+            "RecoVisibleEnergy",
+            "RecoMissingEnergy3D",
+            "KinkVertex_dxy",
+            "KinkVertex_d3d",
+            "nKinkVertices",
+            "KinkAngle",
 
             "KinkVertex_invMass",
             "RecoVisibleEnergy",
@@ -207,14 +216,52 @@ color_wheel = [
 
 colors = {}
 
-# Signal
-colors['FCCee_110_stau_20cm_ctau_ecm_240_delphes_nhits'] = ROOT.TColor.GetColor(color_wheel[12]) 
-colors['FCCee_110_stau_3m_ctau_ecm_240_delphes_nhits'] = ROOT.TColor.GetColor(color_wheel[13])
-colors['FCCee_110_stau_1p5m_ctau_ecm_240_delphes_nhits'] = ROOT.TColor.GetColor(color_wheel[14])
+signal_samples = [
+    # 20 cm
+    'FCCee_100_stau_20cm_ctau_ecm_240',
+    'FCCee_105_stau_20cm_ctau_ecm_240',
+    'FCCee_110_stau_20cm_ctau_ecm_240',
+    'FCCee_115_stau_20cm_ctau_ecm_240',
 
+    # 50 cm
+    'FCCee_100_stau_50cm_ctau_ecm_240',
+    'FCCee_105_stau_50cm_ctau_ecm_240',
+    'FCCee_110_stau_50cm_ctau_ecm_240',
+    'FCCee_115_stau_50cm_ctau_ecm_240',
+
+    # 1 m
+    'FCCee_100_stau_1m_ctau_ecm_240',
+    'FCCee_105_stau_1m_ctau_ecm_240',
+    'FCCee_110_stau_1m_ctau_ecm_240',
+    'FCCee_115_stau_1m_ctau_ecm_240',
+
+    # 2 m
+    'FCCee_100_stau_2m_ctau_ecm_240',
+    'FCCee_105_stau_2m_ctau_ecm_240',
+    'FCCee_110_stau_2m_ctau_ecm_240',
+    'FCCee_115_stau_2m_ctau_ecm_240',
+
+    # 3 m
+    'FCCee_100_stau_3m_ctau_ecm_240',
+    'FCCee_105_stau_3m_ctau_ecm_240',
+    'FCCee_110_stau_3m_ctau_ecm_240',
+    'FCCee_115_stau_3m_ctau_ecm_240',
+
+    # 4 m
+    'FCCee_100_stau_4m_ctau_ecm_240',
+    'FCCee_105_stau_4m_ctau_ecm_240',
+    'FCCee_110_stau_4m_ctau_ecm_240',
+    'FCCee_115_stau_4m_ctau_ecm_240',
+]
+for i, sample in enumerate(signal_samples):
+    colors[sample] = ROOT.TColor.GetColor(color_wheel[i % len(color_wheel)])
+
+# -----------------------
 # Background
-colors['p8_ee_WW_ecm240'] = ROOT.TColor.GetColor(color_wheel[1]) 
-colors['p8_ee_ZZ_ecm240'] = ROOT.TColor.GetColor(color_wheel[2]) 
+# -----------------------
+
+colors['p8_ee_WW_ecm240'] = ROOT.TColor.GetColor(color_wheel[1])
+colors['p8_ee_ZZ_ecm240'] = ROOT.TColor.GetColor(color_wheel[2])
 colors['mgp8_ee_zh_ecm240_hbb'] = ROOT.TColor.GetColor(color_wheel[3])
 colors['wzp6_ee_nuenueH_Htautau_ecm240'] = ROOT.TColor.GetColor(color_wheel[4])
 colors['wzp6_ee_bbH_Htautau_ecm240'] = ROOT.TColor.GetColor(color_wheel[5])
@@ -222,11 +269,7 @@ colors['wzp6_ee_bbH_Htautau_ecm240'] = ROOT.TColor.GetColor(color_wheel[5])
 # Plot and legend structure
 plots = {}
 plots[''] = {
-    'signal': {
-        'FCCee_110_stau_20cm_ctau_ecm_240_delphes_nhits': ['FCCee_110_stau_20cm_ctau_ecm_240_delphes_nhits'],
-        'FCCee_110_stau_3m_ctau_ecm_240_delphes_nhits': ['FCCee_110_stau_3m_ctau_ecm_240_delphes_nhits'],
-        'FCCee_110_stau_1p5m_ctau_ecm_240_delphes_nhits': ['FCCee_110_stau_1p5m_ctau_ecm_240_delphes_nhits'],
-    },
+    'signal': {s: [s] for s in signal_samples},
     'backgrounds': {
         'p8_ee_WW_ecm240': ['p8_ee_WW_ecm240'],
         'p8_ee_ZZ_ecm240': ['p8_ee_ZZ_ecm240'],
@@ -238,12 +281,15 @@ plots[''] = {
 
 legend = {}
 leg = ROOT.TLegend(0.6, 0.6, 0.9, 0.9)
-leg.SetTextSize(0.01)   # smaller text
-legend['FCCee_110_stau_20cm_ctau_ecm_240_delphes_nhits'] = 'm_{stau} = 110 GeV,20 cm'
-legend['FCCee_110_stau_3m_ctau_ecm_240_delphes_nhits'] = 'm_{stau} = 110 GeV, 3 m'
-legend['FCCee_110_stau_1p5m_ctau_ecm_240_delphes_nhits'] = 'm_{stau} = 110 GeV, 1.5 m'
-legend['p8_ee_WW_ecm240'] = 'e^{+}e^{-} #rightarrow WW '
-legend['p8_ee_ZZ_ecm240'] = 'e^{+}e^{-} #rightarrow ZZ '
+leg.SetTextSize(0.01)
+
+for s in signal_samples:
+    mass = s.split('_')[1]
+    lifetime = s.split('_')[3]
+    legend[s] = f'm_{{stau}} = {mass} GeV, {lifetime}'
+    
+legend['p8_ee_WW_ecm240'] = 'e^{+}e^{-} #rightarrow WW'
+legend['p8_ee_ZZ_ecm240'] = 'e^{+}e^{-} #rightarrow ZZ'
 legend['mgp8_ee_zh_ecm240_hbb'] = 'e^{+}e^{-} #rightarrow ZH, H #rightarrow b#bar{b}'
-legend['wzp6_ee_nuenueH_Htautau_ecm240'] = 'e^{+}e^{-} #rightarrow #nu #nu H #rightarrow #tau^{+}#tau^{-}'
+legend['wzp6_ee_nuenueH_Htautau_ecm240'] = 'e^{+}e^{-} #rightarrow #nu#nuH #rightarrow #tau^{+}#tau^{-}'
 legend['wzp6_ee_bbH_Htautau_ecm240'] = 'e^{+}e^{-} #rightarrow bbH #rightarrow #tau^{+}#tau^{-}'
