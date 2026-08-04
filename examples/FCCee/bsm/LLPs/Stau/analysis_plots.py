@@ -140,6 +140,26 @@ variables = [
             "sel_tracks_pt_DV",
             "sel_tracks_D0_DV",
             "sel_tracks_Z0_DV",
+            
+            # "Reco_mumu_invMass",
+            # "Reco_ee_invMass",
+            # "Reco_ee_energy",
+            # "Reco_mumu_energy",
+            # "Reco_ee_px",
+            # "Reco_mumu_px",
+            # "Reco_ee_py",
+            # "Reco_mumu_py",
+            # "Reco_ee_pz",
+            # "Reco_mumu_pz",
+            # "muon_electron_overlap",
+
+            "KinkVertex_invMass",
+            "RecoVisibleEnergy",
+            "RecoMissingEnergy3D",
+            "KinkVertex_dxy",
+            "KinkVertex_d3d",
+            "nKinkVertices",
+            "KinkAngle",
 
             "KinkVertex_invMass",
             "RecoVisibleEnergy",
@@ -153,24 +173,24 @@ variables = [
 # Define selections, labels, colors, plots, legends
 selections = {}
 selections[''] = [
-    # "selNone",
-    # "semiLeptonic",
+    "selNone",
+    "semiLeptonic",
     "semiLeptonic_KV",
     "semiLep_DV",
-    # "hadronic_short_KV",
-    # "hadronic_short_DV",
+    "hadronic_short_KV",
+    "hadronic_short_DV",
     "hadronic_KV",
     "hadronic_DV",
     # "hadronic_allchannels"
 ]
 
 extralabel = {}
-# extralabel['selNone'] = "Before selection"
-# extralabel['semiLeptonic'] = "1 reco lepton"
+extralabel['selNone'] = "Before selection"
+extralabel['semiLeptonic'] = "1 reco lepton"
 extralabel['semiLeptonic_KV'] = "1 reco lepton + 1 KV"
 extralabel['semiLep_DV'] = "1 reco lepton + 1 DV"
-# extralabel['hadronic_short_KV'] = "0 reco leptons + 1 KV (short ctau)"
-# extralabel['hadronic_short_DV'] = "0 reco leptons + ≥1 DV (short ctau)"
+extralabel['hadronic_short_KV'] = "0 reco leptons + 1 KV (short ctau)"
+extralabel['hadronic_short_DV'] = "0 reco leptons + ≥1 DV (short ctau)"
 extralabel['hadronic_KV'] = "0 reco leptons + ≥1 KV"
 extralabel['hadronic_DV'] = "0 reco leptons + DV + <4 jets"
 # extralabel['hadronic_allchannels'] = "testing all channel versions"

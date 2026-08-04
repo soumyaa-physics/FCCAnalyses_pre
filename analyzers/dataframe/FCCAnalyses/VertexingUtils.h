@@ -22,6 +22,7 @@
 
 #include "FCCAnalyses/Utils.h"
 
+#include "FCCAnalyses/Utils.h"
 
 /** Vertexing utilities
 */
@@ -435,6 +436,7 @@ namespace VertexingUtils{
 
 
   
+  ROOT::VecOps::RVec<double> get_kink_mass(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices);
 
 
 }//end NS VertexingUtils
